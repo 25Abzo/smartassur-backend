@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+build/
+dist/
+wheels/
+*.egg-info
+
+# uv — NE PAS ignorer pyproject.toml ni uv.lock
+.venv/
+
+# Variables d'environnement (JAMAIS committer)
+.env
+
+# Django
+*.log
+media/
+staticfiles/
+db.sqlite3
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

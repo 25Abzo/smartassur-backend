@@ -1,0 +1,18 @@
+from django.contrib import admin
+from django.urls import path, include
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+
+    # Auth JWT
+    path('api/auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+    # Apps
+    path('api/v1/users/', include('apps.users.urls')),
+    path('api/v1/clients/', include('apps.clients.urls')),
+    path('api/v1/contrats/', include('apps.contrats.urls')),
+    path('api/v1/paiements/', include('apps.paiements.urls')),
+    path('api/v1/demandes/', include('apps.demandes.urls')),
+]
