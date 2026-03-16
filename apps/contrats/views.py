@@ -1,5 +1,7 @@
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from apps.contrats.models import Contrat, TypeAssurance
 from apps.contrats.serializers import (
@@ -7,7 +9,7 @@ from apps.contrats.serializers import (
     ContratSerializer,
     TypeAssuranceSerializer,
 )
-from apps.users.permissions import IsAdmin, IsAdminOrAgent
+from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent
 
 
 class TypeAssuranceViewSet(viewsets.ModelViewSet):
@@ -37,6 +39,8 @@ class ContratViewSet(viewsets.ModelViewSet):
             return [IsAdminOrAgent()]
         if self.action == 'destroy':
             return [IsAdmin()]
+        if self.action == 'paiements':
+            return [IsAdminAgentOrDirection()]
         return [IsAuthenticated()]
 
     def get_queryset(self):
@@ -44,3 +48,12 @@ class ContratViewSet(viewsets.ModelViewSet):
         if self.request.user.role == 'client':
             qs = qs.filter(client__user=self.request.user)
         return qs
+
+    @action(detail=True, methods=['get'])
+    def paiements(self, request, pk=None):
+        contrat = self.get_object()
+        paiements = contrat.paiements.values(
+            'montant_verse', 'date_paiement', 'methode',
+            'statut', 'jours_retard',
+        )
+        return Response(list(paiements))

@@ -29,3 +29,8 @@ class IsAdminOrAgent(BasePermission):
 class IsAdminOrDirection(BasePermission):
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.role in ('admin', 'direction')
+
+
+class IsAdminAgentOrDirection(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.role in ('admin', 'agent', 'direction')
