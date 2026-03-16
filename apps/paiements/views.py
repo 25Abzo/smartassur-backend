@@ -9,6 +9,7 @@ from apps.paiements.models import Paiement
 from apps.paiements.pdf import generate_recu_paiement
 from apps.paiements.score import calculate_score
 from apps.paiements.serializers import PaiementCreateSerializer, PaiementSerializer
+from apps.users.audit import log_action
 from apps.users.permissions import IsAdmin, IsAdminOrAgent
 
 
@@ -31,6 +32,10 @@ class PaiementViewSet(viewsets.ModelViewSet):
             return [IsAdmin()]
         return [IsAuthenticated()]
 
+    def perform_create(self, serializer):
+        paiement = serializer.save()
+        log_action(self.request.user, 'create', 'Paiement', paiement.id, self.request)
+
     def get_queryset(self):
         qs = super().get_queryset()
         if self.request.user.role == 'client':
@@ -50,6 +55,8 @@ class PaiementViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'])
     def recu(self, request, pk=None):
         paiement = self.get_object()
+        log_action(request.user, 'export', 'Paiement', paiement.id, request,
+                   details={'type': 'recu_pdf'})
         pdf_buffer = generate_recu_paiement(paiement)
         filename = f"recu_paiement_{paiement.contrat.numero}_{paiement.id}.pdf"
         return FileResponse(

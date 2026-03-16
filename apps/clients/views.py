@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from apps.clients.models import Client
 from apps.clients.serializers import ClientCreateSerializer, ClientSerializer
+from apps.users.audit import log_action
 from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent
 
 
@@ -24,7 +25,17 @@ class ClientViewSet(viewsets.ModelViewSet):
             client,
             context={'request': request},
         )
+        log_action(request.user, 'create', 'Client', client.id, request)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+    def perform_update(self, serializer):
+        client = serializer.save()
+        log_action(self.request.user, 'update', 'Client', client.id, self.request)
+
+    def perform_destroy(self, instance):
+        pk = instance.id
+        super().perform_destroy(instance)
+        log_action(self.request.user, 'delete', 'Client', pk, self.request)
 
     def get_permissions(self):
         if self.action in ('list', 'retrieve', 'contrats'):

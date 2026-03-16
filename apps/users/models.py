@@ -50,3 +50,35 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f'{self.first_name} {self.last_name} ({self.role})'
+
+
+class AuditLog(models.Model):
+
+    class Action(models.TextChoices):
+        CREATE = 'create', 'Création'
+        UPDATE = 'update', 'Modification'
+        DELETE = 'delete', 'Suppression'
+        LOGIN  = 'login',  'Connexion'
+        LOGOUT = 'logout', 'Déconnexion'
+        EXPORT = 'export', 'Export PDF'
+        VIEW   = 'view',   'Consultation'
+
+    user = models.ForeignKey(
+        'users.User', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='audit_logs',
+    )
+    action = models.CharField(max_length=20, choices=Action.choices)
+    entity_type = models.CharField(max_length=50)
+    entity_id = models.IntegerField(null=True, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    details = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'audit_logs'
+        ordering = ['-created_at']
+        verbose_name = 'Audit Log'
+        verbose_name_plural = 'Audit Logs'
+
+    def __str__(self):
+        return f'{self.action} - {self.entity_type} - {self.created_at}'

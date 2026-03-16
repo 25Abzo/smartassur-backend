@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from apps.clients.models import Client
 from apps.contrats.models import Contrat
 from apps.paiements.models import Paiement
-from apps.users.permissions import IsAdminAgentOrDirection, IsAdminOrAgent, IsAdminOrDirection
+from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent, IsAdminOrDirection
 
 
 class KPIsView(APIView):
@@ -182,6 +182,18 @@ class ContratsExpirantView(APIView):
         ]
 
         return Response({'contrats': data, 'total': len(data)})
+
+
+class TriggerCronView(APIView):
+    permission_classes = [IsAdmin]
+
+    def post(self, request):
+        from apps.paiements.cron import recalcul_score_mensuel
+        recalcul_score_mensuel()
+        return Response({
+            'message': 'Recalcul score déclenché',
+            'timestamp': timezone.now().isoformat(),
+        })
 
 
 class RapportMensuelView(APIView):

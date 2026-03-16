@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
+    'django_crontab',
 
     # SmartAssur
     'apps.users',
@@ -124,3 +125,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ── CRON Jobs ────────────────────────────────────────────────────────────────
+CRONJOBS = [
+    ('0 0 1 * *', 'apps.paiements.cron.recalcul_score_mensuel', '>> logs/cron_score.log 2>&1'),
+    ('0 6 * * *', 'apps.paiements.cron.verifier_contrats_expires', '>> logs/cron_contrats.log 2>&1'),
+]
