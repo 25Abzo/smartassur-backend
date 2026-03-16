@@ -1,3 +1,4 @@
+from django.http import FileResponse
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -5,6 +6,7 @@ from rest_framework.response import Response
 
 from apps.clients.models import Client
 from apps.paiements.models import Paiement
+from apps.paiements.pdf import generate_recu_paiement
 from apps.paiements.score import calculate_score
 from apps.paiements.serializers import PaiementCreateSerializer, PaiementSerializer
 from apps.users.permissions import IsAdmin, IsAdminOrAgent
@@ -12,7 +14,7 @@ from apps.users.permissions import IsAdmin, IsAdminOrAgent
 
 class PaiementViewSet(viewsets.ModelViewSet):
     queryset = Paiement.objects.select_related(
-        'contrat__client__user', 'created_by',
+        'contrat__client__user', 'contrat__type_assurance', 'created_by',
     ).all()
 
     def get_serializer_class(self):
@@ -23,7 +25,7 @@ class PaiementViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
             return [IsAuthenticated()]
-        if self.action == 'create':
+        if self.action in ('create', 'recu'):
             return [IsAdminOrAgent()]
         if self.action in ('update', 'partial_update', 'destroy'):
             return [IsAdmin()]
@@ -44,3 +46,15 @@ class PaiementViewSet(viewsets.ModelViewSet):
             'score': str(score),
             'niveau': niveau,
         })
+
+    @action(detail=True, methods=['get'])
+    def recu(self, request, pk=None):
+        paiement = self.get_object()
+        pdf_buffer = generate_recu_paiement(paiement)
+        filename = f"recu_paiement_{paiement.contrat.numero}_{paiement.id}.pdf"
+        return FileResponse(
+            pdf_buffer,
+            content_type='application/pdf',
+            filename=filename,
+            as_attachment=True,
+        )
