@@ -1,3 +1,11 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = []
+from apps.demandes.views import DemandeViewSet
+
+router = DefaultRouter()
+router.register('', DemandeViewSet, basename='demande')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]
