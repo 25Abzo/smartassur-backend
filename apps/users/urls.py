@@ -1,3 +1,11 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = []
+from apps.users.views import UserViewSet
+
+router = DefaultRouter()
+router.register('', UserViewSet, basename='user')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]
