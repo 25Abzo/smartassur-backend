@@ -15,6 +15,7 @@ wheels/
 
 # Django
 *.log
+logs/
 media/
 staticfiles/
 db.sqlite3

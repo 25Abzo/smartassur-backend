@@ -9,6 +9,7 @@ from apps.contrats.serializers import (
     ContratSerializer,
     TypeAssuranceSerializer,
 )
+from apps.users.audit import log_action
 from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent
 
 
@@ -42,6 +43,14 @@ class ContratViewSet(viewsets.ModelViewSet):
         if self.action == 'paiements':
             return [IsAdminAgentOrDirection()]
         return [IsAuthenticated()]
+
+    def perform_create(self, serializer):
+        contrat = serializer.save()
+        log_action(self.request.user, 'create', 'Contrat', contrat.id, self.request)
+
+    def perform_update(self, serializer):
+        contrat = serializer.save()
+        log_action(self.request.user, 'update', 'Contrat', contrat.id, self.request)
 
     def get_queryset(self):
         qs = super().get_queryset()

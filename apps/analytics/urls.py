@@ -7,6 +7,7 @@ from apps.analytics.views import (
     KPIsView,
     RapportMensuelView,
     RepartitionRisqueView,
+    TriggerCronView,
 )
 
 urlpatterns = [
@@ -16,4 +17,5 @@ urlpatterns = [
     path('alertes/', AlertesView.as_view(), name='alertes'),
     path('contrats-expirant/', ContratsExpirantView.as_view(), name='contrats-expirant'),
     path('rapport-mensuel/', RapportMensuelView.as_view(), name='rapport-mensuel'),
+    path('trigger-cron/', TriggerCronView.as_view(), name='trigger-cron'),
 ]
