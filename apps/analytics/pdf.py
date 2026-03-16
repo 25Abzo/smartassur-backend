@@ -191,7 +191,7 @@ def generate_rapport_mensuel(annee, mois):
             or Decimal('0')
         )
         top_rows.append([
-            c.user.get_full_name(),
+            c.user.first_name + " " + c.user.last_name,
             str(c.score_risque),
             str(nb_contrats),
             _format_montant(dette),
@@ -218,7 +218,7 @@ def generate_rapport_mensuel(annee, mois):
     for p in paiements:
         p_rows.append([
             p.date_paiement.strftime('%d/%m/%Y'),
-            p.contrat.client.user.get_full_name(),
+            p.contrat.client.user.first_name + " " + p.contrat.client.user.last_name,
             _format_montant(p.montant_verse),
             p.get_methode_display(),
             p.get_statut_display(),

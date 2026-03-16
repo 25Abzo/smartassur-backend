@@ -121,7 +121,7 @@ def generate_recu_paiement(paiement):
     # Client
     elements.append(Paragraph("CLIENT", section_title))
     elements.append(_build_section_table([
-        ['Nom', user.get_full_name()],
+        ['Nom', f"{user.first_name} {user.last_name}"],
         ['Email', user.email],
         ['Telephone', client.telephone],
     ]))
