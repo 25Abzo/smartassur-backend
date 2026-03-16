@@ -6,7 +6,7 @@ from rest_framework.response import Response
 
 from apps.clients.models import Client
 from apps.clients.serializers import ClientCreateSerializer, ClientSerializer
-from apps.users.permissions import IsAdmin, IsAdminOrAgent, IsAdminOrDirection
+from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent
 
 
 class ClientViewSet(viewsets.ModelViewSet):
@@ -28,7 +28,7 @@ class ClientViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ('list', 'retrieve', 'contrats'):
-            return [IsAdminOrAgent() | IsAdminOrDirection()]
+            return [IsAdminAgentOrDirection()]
         if self.action in ('create', 'update', 'partial_update'):
             return [IsAdminOrAgent()]
         if self.action == 'destroy':

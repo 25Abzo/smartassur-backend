@@ -9,7 +9,7 @@ from apps.contrats.serializers import (
     ContratSerializer,
     TypeAssuranceSerializer,
 )
-from apps.users.permissions import IsAdmin, IsAdminOrAgent, IsAdminOrDirection
+from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent
 
 
 class TypeAssuranceViewSet(viewsets.ModelViewSet):
@@ -40,7 +40,7 @@ class ContratViewSet(viewsets.ModelViewSet):
         if self.action == 'destroy':
             return [IsAdmin()]
         if self.action == 'paiements':
-            return [IsAdminOrAgent() | IsAdminOrDirection()]
+            return [IsAdminAgentOrDirection()]
         return [IsAuthenticated()]
 
     def get_queryset(self):

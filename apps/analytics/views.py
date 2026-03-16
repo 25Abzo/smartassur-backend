@@ -9,11 +9,11 @@ from rest_framework.views import APIView
 from apps.clients.models import Client
 from apps.contrats.models import Contrat
 from apps.paiements.models import Paiement
-from apps.users.permissions import IsAdminOrAgent, IsAdminOrDirection
+from apps.users.permissions import IsAdminAgentOrDirection, IsAdminOrAgent
 
 
 class KPIsView(APIView):
-    permission_classes = [IsAdminOrAgent | IsAdminOrDirection]
+    permission_classes = [IsAdminAgentOrDirection]
 
     def get(self, request):
         now = timezone.now()
@@ -59,7 +59,7 @@ class KPIsView(APIView):
 
 
 class EvolutionCAView(APIView):
-    permission_classes = [IsAdminOrAgent | IsAdminOrDirection]
+    permission_classes = [IsAdminAgentOrDirection]
 
     def get(self, request):
         nb_mois = int(request.query_params.get('mois', 12))
@@ -95,7 +95,7 @@ class EvolutionCAView(APIView):
 
 
 class RepartitionRisqueView(APIView):
-    permission_classes = [IsAdminOrAgent | IsAdminOrDirection]
+    permission_classes = [IsAdminAgentOrDirection]
 
     def get(self, request):
         clients = Client.objects.all()
