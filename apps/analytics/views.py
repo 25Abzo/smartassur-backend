@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.db.models import Sum
+from django.http import FileResponse
 from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,7 +10,7 @@ from rest_framework.views import APIView
 from apps.clients.models import Client
 from apps.contrats.models import Contrat
 from apps.paiements.models import Paiement
-from apps.users.permissions import IsAdminAgentOrDirection, IsAdminOrAgent
+from apps.users.permissions import IsAdminAgentOrDirection, IsAdminOrAgent, IsAdminOrDirection
 
 
 class KPIsView(APIView):
@@ -181,3 +182,22 @@ class ContratsExpirantView(APIView):
         ]
 
         return Response({'contrats': data, 'total': len(data)})
+
+
+class RapportMensuelView(APIView):
+    permission_classes = [IsAdminOrDirection]
+
+    def get(self, request):
+        from apps.analytics.pdf import generate_rapport_mensuel
+
+        now = timezone.now()
+        annee = int(request.query_params.get('annee', now.year))
+        mois = int(request.query_params.get('mois', now.month))
+        pdf_buffer = generate_rapport_mensuel(annee, mois)
+        filename = f"rapport_mensuel_{annee}_{mois:02d}.pdf"
+        return FileResponse(
+            pdf_buffer,
+            content_type='application/pdf',
+            filename=filename,
+            as_attachment=True,
+        )

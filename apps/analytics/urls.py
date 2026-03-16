@@ -5,6 +5,7 @@ from apps.analytics.views import (
     ContratsExpirantView,
     EvolutionCAView,
     KPIsView,
+    RapportMensuelView,
     RepartitionRisqueView,
 )
 
@@ -14,4 +15,5 @@ urlpatterns = [
     path('repartition-risque/', RepartitionRisqueView.as_view(), name='repartition-risque'),
     path('alertes/', AlertesView.as_view(), name='alertes'),
     path('contrats-expirant/', ContratsExpirantView.as_view(), name='contrats-expirant'),
+    path('rapport-mensuel/', RapportMensuelView.as_view(), name='rapport-mensuel'),
 ]
