@@ -1,5 +1,5 @@
 from django.db.models import Count
-from rest_framework import status, viewsets
+from rest_framework import parsers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -13,6 +13,7 @@ from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAg
 class ClientViewSet(viewsets.ModelViewSet):
     queryset = Client.objects.select_related('user').all()
     serializer_class = ClientSerializer
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     def create(self, request, *args, **kwargs):
         serializer = ClientCreateSerializer(
