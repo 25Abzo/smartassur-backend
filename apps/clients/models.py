@@ -13,6 +13,12 @@ class Client(models.Model):
     date_inscription = models.DateTimeField(auto_now_add=True)
     score_risque = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     portail_actif = models.BooleanField(default=False)
+    photo = models.ImageField(
+        upload_to='clients/photos/',
+        null=True,
+        blank=True,
+        verbose_name='Photo du client',
+    )
 
     class Meta:
         db_table = 'clients'

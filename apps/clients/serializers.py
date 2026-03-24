@@ -9,6 +9,7 @@ class ClientSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source='user.first_name', read_only=True)
     last_name = serializers.CharField(source='user.last_name', read_only=True)
     email = serializers.EmailField(source='user.email', read_only=True)
+    photo = serializers.ImageField(read_only=True)
 
     class Meta:
         model = Client
@@ -16,7 +17,7 @@ class ClientSerializer(serializers.ModelSerializer):
             'id', 'first_name', 'last_name', 'email',
             'telephone', 'adresse', 'date_naissance',
             'numero_piece', 'date_inscription', 'score_risque',
-            'portail_actif',
+            'portail_actif', 'photo',
         ]
         read_only_fields = ['id', 'date_inscription', 'score_risque']
 
@@ -29,6 +30,7 @@ class ClientCreateSerializer(serializers.Serializer):
     adresse = serializers.CharField(required=False, allow_blank=True, default='')
     date_naissance = serializers.DateField(required=False, allow_null=True, default=None)
     numero_piece = serializers.CharField(max_length=50)
+    photo = serializers.ImageField(required=False, allow_null=True, default=None)
 
     def validate_email(self, value):
         if User.objects.filter(email=value).exists():
@@ -38,6 +40,20 @@ class ClientCreateSerializer(serializers.Serializer):
     def validate_numero_piece(self, value):
         if Client.objects.filter(numero_piece=value).exists():
             raise serializers.ValidationError("Ce numéro de pièce existe déjà.")
+        return value
+
+    def validate_photo(self, value):
+        if value is None:
+            return value
+        if value.size > 2 * 1024 * 1024:
+            raise serializers.ValidationError(
+                "La photo ne doit pas dépasser 2MB."
+            )
+        allowed = ['image/jpeg', 'image/png', 'image/webp']
+        if value.content_type not in allowed:
+            raise serializers.ValidationError(
+                "Format accepté : JPEG, PNG, WebP uniquement."
+            )
         return value
 
     @transaction.atomic
@@ -54,5 +70,6 @@ class ClientCreateSerializer(serializers.Serializer):
             adresse=validated_data.get('adresse', ''),
             date_naissance=validated_data.get('date_naissance'),
             numero_piece=validated_data['numero_piece'],
+            photo=validated_data.get('photo'),
         )
         return client
