@@ -1,5 +1,5 @@
 from django.utils import timezone
-from rest_framework import viewsets
+from rest_framework import filters, viewsets
 from rest_framework.permissions import IsAuthenticated
 
 from apps.demandes.models import DemandeClient
@@ -11,6 +11,10 @@ class DemandeViewSet(viewsets.ModelViewSet):
     queryset = DemandeClient.objects.select_related(
         'client__user', 'contrat', 'traite_par',
     ).all()
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['client__user__first_name', 'client__user__last_name', 'description']
+    ordering_fields = ['created_at']
+    ordering = ['-created_at']
 
     def get_serializer_class(self):
         if self.action == 'create':
@@ -30,6 +34,12 @@ class DemandeViewSet(viewsets.ModelViewSet):
         qs = super().get_queryset()
         if self.request.user.role == 'client':
             qs = qs.filter(client__user=self.request.user)
+        statut = self.request.query_params.get('statut')
+        if statut:
+            qs = qs.filter(statut=statut)
+        type_demande = self.request.query_params.get('type_demande')
+        if type_demande:
+            qs = qs.filter(type_demande=type_demande)
         return qs
 
     def perform_update(self, serializer):
