@@ -62,7 +62,7 @@ class ContratViewSet(viewsets.ModelViewSet):
     def paiements(self, request, pk=None):
         contrat = self.get_object()
         paiements = contrat.paiements.values(
-            'montant_verse', 'date_paiement', 'methode',
+            'id', 'montant_verse', 'date_paiement', 'methode',
             'statut', 'jours_retard',
         )
         return Response(list(paiements))

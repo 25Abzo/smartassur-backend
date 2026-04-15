@@ -61,12 +61,13 @@ class ClientViewSet(viewsets.ModelViewSet):
             .select_related('type_assurance')
             .annotate(nb_paiements=Count('paiements'))
             .values(
-                'numero', 'type_assurance__label', 'montant_total',
+                'id', 'numero', 'type_assurance__label', 'montant_total',
                 'date_debut', 'date_fin', 'statut', 'nb_paiements',
             )
         )
         data = [
             {
+                'id': c['id'],
                 'numero': c['numero'],
                 'type_assurance_label': c['type_assurance__label'],
                 'montant_total': c['montant_total'],
