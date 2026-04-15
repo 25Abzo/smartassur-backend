@@ -16,8 +16,8 @@ class ClientViewSet(viewsets.ModelViewSet):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['user__first_name', 'user__last_name', 'user__email', 'telephone']
-    ordering_fields = ['user__first_name', 'user__last_name', 'created_at']
-    ordering = ['-created_at']
+    ordering_fields = ['user__first_name', 'user__last_name', 'date_inscription']
+    ordering = ['-date_inscription']
 
     def create(self, request, *args, **kwargs):
         serializer = ClientCreateSerializer(
