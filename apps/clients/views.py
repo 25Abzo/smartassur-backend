@@ -39,7 +39,7 @@ class ClientViewSet(viewsets.ModelViewSet):
         log_action(self.request.user, 'delete', 'Client', pk, self.request)
 
     def get_permissions(self):
-        if self.action in ('list', 'retrieve', 'contrats'):
+        if self.action in ('list', 'retrieve', 'contrats', 'demandes'):
             return [IsAdminAgentOrDirection()]
         if self.action in ('create', 'update', 'partial_update'):
             return [IsAdminOrAgent()]
@@ -76,5 +76,35 @@ class ClientViewSet(viewsets.ModelViewSet):
                 'nb_paiements': c['nb_paiements'],
             }
             for c in contrats
+        ]
+        return Response(data)
+
+    @action(detail=True, methods=['get'])
+    def demandes(self, request, pk=None):
+        client = self.get_object()
+        demandes = (
+            client.demandes
+            .select_related('contrat', 'traite_par')
+            .values(
+                'id', 'type_demande', 'description', 'statut',
+                'created_at', 'contrat__numero', 'traite_par__first_name',
+                'traite_par__last_name', 'traite_le',
+            )
+        )
+        data = [
+            {
+                'id': d['id'],
+                'type_demande': d['type_demande'],
+                'description': d['description'],
+                'statut': d['statut'],
+                'created_at': d['created_at'],
+                'contrat_numero': d['contrat__numero'],
+                'traite_par_nom': (
+                    f"{d['traite_par__first_name']} {d['traite_par__last_name']}"
+                    if d['traite_par__first_name'] else None
+                ),
+                'traite_le': d['traite_le'],
+            }
+            for d in demandes
         ]
         return Response(data)
