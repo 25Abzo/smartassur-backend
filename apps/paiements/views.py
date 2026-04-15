@@ -1,5 +1,5 @@
 from django.http import FileResponse
-from rest_framework import viewsets
+from rest_framework import filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -17,6 +17,10 @@ class PaiementViewSet(viewsets.ModelViewSet):
     queryset = Paiement.objects.select_related(
         'contrat__client__user', 'contrat__type_assurance', 'created_by',
     ).all()
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['contrat__numero', 'contrat__client__user__first_name', 'contrat__client__user__last_name']
+    ordering_fields = ['date_paiement', 'montant_verse']
+    ordering = ['-date_paiement']
 
     def get_serializer_class(self):
         if self.action == 'create':
@@ -40,6 +44,12 @@ class PaiementViewSet(viewsets.ModelViewSet):
         qs = super().get_queryset()
         if self.request.user.role == 'client':
             qs = qs.filter(contrat__client__user=self.request.user)
+        statut = self.request.query_params.get('statut')
+        if statut:
+            qs = qs.filter(statut=statut)
+        methode = self.request.query_params.get('methode')
+        if methode:
+            qs = qs.filter(methode=methode)
         return qs
 
     @action(detail=False, url_path='score/(?P<client_id>[^/.]+)')

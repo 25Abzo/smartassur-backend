@@ -1,5 +1,5 @@
 from django.db.models import Count
-from rest_framework import parsers, status, viewsets
+from rest_framework import filters, parsers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -14,6 +14,10 @@ class ClientViewSet(viewsets.ModelViewSet):
     queryset = Client.objects.select_related('user').all()
     serializer_class = ClientSerializer
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['user__first_name', 'user__last_name', 'user__email', 'telephone']
+    ordering_fields = ['user__first_name', 'user__last_name', 'created_at']
+    ordering = ['-created_at']
 
     def create(self, request, *args, **kwargs):
         serializer = ClientCreateSerializer(

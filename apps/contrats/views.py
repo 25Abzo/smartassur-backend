@@ -1,4 +1,4 @@
-from rest_framework import viewsets
+from rest_framework import filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -27,6 +27,10 @@ class ContratViewSet(viewsets.ModelViewSet):
     queryset = Contrat.objects.select_related(
         'client__user', 'type_assurance', 'created_by',
     ).all()
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['numero', 'client__user__first_name', 'client__user__last_name']
+    ordering_fields = ['date_debut', 'date_fin', 'montant_total']
+    ordering = ['-date_debut']
 
     def get_serializer_class(self):
         if self.action == 'create':
@@ -56,6 +60,9 @@ class ContratViewSet(viewsets.ModelViewSet):
         qs = super().get_queryset()
         if self.request.user.role == 'client':
             qs = qs.filter(client__user=self.request.user)
+        statut = self.request.query_params.get('statut')
+        if statut:
+            qs = qs.filter(statut=statut)
         return qs
 
     @action(detail=True, methods=['get'])
