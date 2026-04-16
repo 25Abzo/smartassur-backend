@@ -1,4 +1,5 @@
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -25,7 +26,7 @@ class UserViewSet(viewsets.ModelViewSet):
         return UserSerializer
 
     def get_permissions(self):
-        if self.action == 'retrieve':
+        if self.action in ('retrieve', 'partial_update', 'change_password'):
             return [IsAuthenticated()]
         return [IsAdmin()]
 
@@ -36,6 +37,40 @@ class UserViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         user = serializer.save()
         log_action(self.request.user, 'update', 'User', user.id, self.request)
+
+    @action(detail=False, methods=['post'],
+            url_path='change-password',
+            permission_classes=[IsAuthenticated])
+    def change_password(self, request):
+        user = request.user
+        current = request.data.get('current_password')
+        new_pwd = request.data.get('new_password')
+
+        if not user.check_password(current):
+            return Response(
+                {'error': 'Mot de passe actuel incorrect'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not new_pwd or len(new_pwd) < 6:
+            return Response(
+                {'error': 'Minimum 6 caractères'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user.set_password(new_pwd)
+        user.save()
+
+        log_action(
+            user, 'update', 'User', user.id,
+            request,
+            details={'action': 'change_password'}
+        )
+
+        return Response(
+            {'message': 'Mot de passe modifié avec succès'},
+            status=status.HTTP_200_OK
+        )
 
 
 class AuditLogPagination(PageNumberPagination):
