@@ -1,6 +1,9 @@
-from pathlib import Path
-from decouple import config
+import os
 from datetime import timedelta
+from pathlib import Path
+
+import dj_database_url
+from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -63,17 +66,29 @@ TEMPLATES = [{
 
 WSGI_APPLICATION = 'smartassur.wsgi.application'
 
-# ── Base de données PostgreSQL ────────────────────────────────────────────────
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME'),
-        'USER': config('DB_USER'),
-        'PASSWORD': config('DB_PASSWORD'),
-        'HOST': config('DB_HOST', default='localhost'),
-        'PORT': config('DB_PORT', default='5432'),
+# ── Base de données ──────────────────────────────────────────────────────────
+# Production (Render) → DATABASE_URL | Local → DB_NAME, DB_USER, etc.
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=bool(os.environ.get('RENDER')),
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': config('DB_NAME', default='smartassur_db'),
+            'USER': config('DB_USER', default='postgres'),
+            'PASSWORD': config('DB_PASSWORD', default=''),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default='5432'),
+        }
+    }
 
 # ── Modèle utilisateur personnalisé ──────────────────────────────────────────
 # CRITIQUE : doit être défini AVANT la première migration
@@ -236,9 +251,6 @@ CRONJOBS = [
 ]
 
 # ── PRODUCTION (Render) ──────────────────────────────────────────────────────
-import os
-import dj_database_url
-
 if os.environ.get('RENDER'):
 
     DEBUG = False
@@ -250,15 +262,6 @@ if os.environ.get('RENDER'):
         'localhost',
         '127.0.0.1',
     ]
-
-    # Base de données PostgreSQL Render
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=os.environ.get('DATABASE_URL'),
-            conn_max_age=600,
-            ssl_require=True,
-        )
-    }
 
     # WhiteNoise pour fichiers statiques
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
