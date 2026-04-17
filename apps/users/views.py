@@ -1,14 +1,17 @@
+from django_ratelimit.core import is_ratelimited
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from apps.users.audit import log_action
 from apps.users.models import AuditLog, User
 from apps.users.permissions import IsAdmin
 from apps.users.serializers import (
     AuditLogSerializer,
+    CustomTokenObtainPairSerializer,
     UserCreateSerializer,
     UserSerializer,
     UserUpdateSerializer,
@@ -95,3 +98,43 @@ class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
         if entity_type:
             qs = qs.filter(entity_type=entity_type)
         return qs
+
+
+class RateLimitedTokenObtainPairView(TokenObtainPairView):
+    """
+    Login avec rate limiting :
+    - Max 5 tentatives par minute par IP
+    - Max 10 tentatives par heure par email
+    """
+
+    serializer_class = CustomTokenObtainPairSerializer
+
+    def post(self, request, *args, **kwargs):
+        limited_ip = is_ratelimited(
+            request=request,
+            fn=self.post,
+            key='ip',
+            rate='5/m',
+            method='POST',
+            increment=True,
+        )
+
+        limited_email = is_ratelimited(
+            request=request,
+            fn=self.post,
+            key=lambda r, _: r.data.get('email', ''),
+            rate='10/h',
+            method='POST',
+            increment=True,
+        )
+
+        if limited_ip or limited_email:
+            return Response(
+                {
+                    'error': 'Trop de tentatives de connexion. '
+                    'Réessayez dans quelques minutes.'
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        return super().post(request, *args, **kwargs)
