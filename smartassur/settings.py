@@ -135,6 +135,7 @@ USE_TZ = True
 
 # ── Fichiers statiques & media ────────────────────────────────────────────────
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -233,3 +234,51 @@ CRONJOBS = [
     ('0 0 1 * *', 'apps.paiements.cron.recalcul_score_mensuel', '>> logs/cron_score.log 2>&1'),
     ('0 6 * * *', 'apps.paiements.cron.verifier_contrats_expires', '>> logs/cron_contrats.log 2>&1'),
 ]
+
+# ── PRODUCTION (Render) ──────────────────────────────────────────────────────
+import os
+import dj_database_url
+
+if os.environ.get('RENDER'):
+
+    DEBUG = False
+
+    SECRET_KEY = os.environ.get('SECRET_KEY')
+
+    ALLOWED_HOSTS = [
+        '.onrender.com',
+        'localhost',
+        '127.0.0.1',
+    ]
+
+    # Base de données PostgreSQL Render
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=os.environ.get('DATABASE_URL'),
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
+
+    # WhiteNoise pour fichiers statiques
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+    STATICFILES_STORAGE = (
+        'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    )
+
+    # CORS production
+    CORS_ALLOWED_ORIGINS = [
+        os.environ.get(
+            'FRONTEND_URL',
+            'https://smartassur-frontend.onrender.com',
+        ),
+    ]
+    CORS_ALLOW_CREDENTIALS = True
+
+    # Sécurité HTTPS
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True

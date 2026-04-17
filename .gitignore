@@ -12,6 +12,8 @@ wheels/
 
 # Variables d'environnement (JAMAIS committer)
 .env
+.env.*
+!.env.example
 
 # Django
 *.log

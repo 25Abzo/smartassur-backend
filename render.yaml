@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: smartassur-backend
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: >
+      uv run gunicorn smartassur.wsgi:application
+      --bind 0.0.0.0:$PORT
+      --workers 2
+      --threads 2
+      --timeout 60
+      --log-level warning
+    envVars:
+      - key: RENDER
+        value: "true"
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartassur-db
+          property: connectionString
+      - key: FRONTEND_URL
+        value: https://smartassur-frontend.onrender.com
+      - key: DJANGO_SETTINGS_MODULE
+        value: smartassur.settings
+
+databases:
+  - name: smartassur-db
+    databaseName: smartassur_prod
+    user: smartassur_user
+    plan: free
