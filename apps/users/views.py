@@ -122,7 +122,7 @@ class RateLimitedTokenObtainPairView(TokenObtainPairView):
         limited_email = is_ratelimited(
             request=request,
             fn=self.post,
-            key=lambda r, _: r.data.get('email', ''),
+            key=lambda group, req: req.data.get('email', ''),
             rate='10/h',
             method='POST',
             increment=True,
