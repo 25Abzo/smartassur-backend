@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from apps.clients.models import Client
 from apps.contrats.models import Contrat
 from apps.paiements.models import Paiement
-from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrAgent, IsAdminOrDirection
+from apps.users.permissions import IsAdmin, IsAdminAgentOrDirection, IsAdminOrDirection
 
 
 class KPIsView(APIView):
@@ -121,7 +121,7 @@ class RepartitionRisqueView(APIView):
 
 
 class AlertesView(APIView):
-    permission_classes = [IsAdminOrAgent]
+    permission_classes = [IsAdminAgentOrDirection]
 
     def get(self, request):
         clients = (
@@ -153,7 +153,7 @@ class AlertesView(APIView):
 
 
 class ContratsExpirantView(APIView):
-    permission_classes = [IsAdminOrAgent]
+    permission_classes = [IsAdminAgentOrDirection]
 
     def get(self, request):
         jours = int(request.query_params.get('jours', 30))
