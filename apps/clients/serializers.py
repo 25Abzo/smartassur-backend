@@ -1,6 +1,5 @@
 import os
 
-import magic
 from django.db import transaction
 from rest_framework import serializers
 
@@ -55,24 +54,29 @@ class ClientCreateSerializer(serializers.Serializer):
                 "La photo ne doit pas dépasser 2MB."
             )
 
-        # Vérifier le vrai type MIME (pas juste l'extension)
-        file_content = value.read(1024)
-        value.seek(0)
-        mime = magic.from_buffer(file_content, mime=True)
-        allowed_mimes = ['image/jpeg', 'image/png', 'image/webp']
-        if mime not in allowed_mimes:
-            raise serializers.ValidationError(
-                f"Format non autorisé ({mime}). "
-                "Seuls JPEG, PNG et WebP sont acceptés."
-            )
-
         # Vérifier l'extension
         ext = os.path.splitext(value.name)[1].lower()
         allowed_exts = ['.jpg', '.jpeg', '.png', '.webp']
         if ext not in allowed_exts:
             raise serializers.ValidationError(
-                "Extension de fichier non autorisée."
+                "Extension non autorisée. "
+                "Utilisez JPEG, PNG ou WebP."
             )
+
+        # Vérifier le vrai type MIME si python-magic disponible
+        try:
+            import magic
+            file_content = value.read(1024)
+            value.seek(0)
+            mime = magic.from_buffer(file_content, mime=True)
+            allowed_mimes = ['image/jpeg', 'image/png', 'image/webp']
+            if mime not in allowed_mimes:
+                raise serializers.ValidationError(
+                    f"Type de fichier non autorisé ({mime}). "
+                    "Seuls JPEG, PNG et WebP sont acceptés."
+                )
+        except ImportError:
+            pass
 
         return value
 

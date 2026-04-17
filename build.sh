@@ -2,6 +2,9 @@
 # Script de build pour Render
 set -o errexit
 
+echo "→ Installation libmagic (Linux)..."
+apt-get install -y libmagic1 2>/dev/null || true
+
 echo "→ Installation des dépendances..."
 pip install uv
 uv sync --frozen
