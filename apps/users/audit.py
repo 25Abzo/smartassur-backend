@@ -12,11 +12,18 @@ def _get_client_ip(request):
 
 def log_action(user, action, entity_type, entity_id=None,
                request=None, details=None):
+    user_agent = None
+    if request:
+        user_agent = request.META.get('HTTP_USER_AGENT', '')[:200]
+
     AuditLog.objects.create(
         user=user,
         action=action,
         entity_type=entity_type,
         entity_id=entity_id,
         ip_address=_get_client_ip(request),
-        details=details or {},
+        details={
+            **(details or {}),
+            'user_agent': user_agent,
+        },
     )
