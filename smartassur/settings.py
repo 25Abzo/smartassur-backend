@@ -199,12 +199,15 @@ class SensitiveDataFilter(logging.Filter):
         return data
 
 
+LOGS_DIR = BASE_DIR / 'logs'
+LOGS_DIR.mkdir(exist_ok=True)
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'filters': {
         'sensitive_data': {
-            '()': SensitiveDataFilter,
+            '()': 'smartassur.settings.SensitiveDataFilter',
         },
     },
     'formatters': {
@@ -216,12 +219,6 @@ LOGGING = {
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
-            'filters': ['sensitive_data'],
-            'formatter': 'verbose',
-        },
-        'file': {
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'django.log',
             'filters': ['sensitive_data'],
             'formatter': 'verbose',
         },
@@ -237,12 +234,22 @@ LOGGING = {
             'propagate': False,
         },
         'django.request': {
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'level': 'ERROR',
             'propagate': False,
         },
     },
 }
+
+# File handler uniquement en local (pas sur Render)
+if not os.environ.get('RENDER'):
+    LOGGING['handlers']['file'] = {
+        'class': 'logging.FileHandler',
+        'filename': str(LOGS_DIR / 'django.log'),
+        'filters': ['sensitive_data'],
+        'formatter': 'verbose',
+    }
+    LOGGING['loggers']['django.request']['handlers'] = ['console', 'file']
 
 # ── CRON Jobs ────────────────────────────────────────────────────────────────
 CRONJOBS = [
