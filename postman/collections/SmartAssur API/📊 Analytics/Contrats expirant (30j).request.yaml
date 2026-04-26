@@ -1,0 +1,11 @@
+$kind: http-request
+description: |-
+  Contrats expirant dans les N prochains jours
+  Triés par date_fin croissante
+url: "{{base_url}}/api/v1/analytics/contrats-expirant/?jours=30"
+method: GET
+queryParams:
+  - key: jours
+    value: "30"
+    description: "Horizon en jours (défaut: 30)"
+order: 5000

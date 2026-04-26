@@ -1,0 +1,19 @@
+$kind: http-request
+description: |-
+  Permission : Admin uniquement
+  Rôles disponibles : admin / agent / client / direction
+url: "{{base_url}}/api/v1/users/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "email": "agent.moussa@smartassur.sn",
+        "first_name": "Moussa",
+        "last_name": "Sow",
+        "password": "Agent@2025",
+        "role": "agent"
+    }
+order: 2000

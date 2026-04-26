@@ -1,0 +1,5 @@
+$kind: http-request
+description: Détail complet d'un client avec son score de risque
+url: "{{base_url}}/api/v1/clients/{{client_id}}/"
+method: GET
+order: 3000

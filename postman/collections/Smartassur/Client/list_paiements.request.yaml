@@ -1,0 +1,5 @@
+$kind: http-request
+name: list_paiements
+url: ""
+method: GET
+order: 4493308296330444

@@ -1,0 +1,5 @@
+$kind: http-request
+name: detail_contrat
+url: ""
+method: GET
+order: 4479576861336582

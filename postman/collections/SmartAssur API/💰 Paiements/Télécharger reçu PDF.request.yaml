@@ -1,0 +1,7 @@
+$kind: http-request
+description: |-
+  ⚠️ Dans Postman : cliquer 'Send and Download' pour télécharger le PDF
+  Retourne : recu_paiement_CTR-YYYY-XXXXX_{id}.pdf
+url: "{{base_url}}/api/v1/paiements/{{paiement_id}}/recu/"
+method: GET
+order: 4000

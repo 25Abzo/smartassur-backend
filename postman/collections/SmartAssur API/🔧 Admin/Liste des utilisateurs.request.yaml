@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Permission : Admin uniquement"
+url: "{{base_url}}/api/v1/users/"
+method: GET
+order: 1000

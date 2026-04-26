@@ -1,0 +1,30 @@
+$kind: http-request
+description: |-
+  Crée un contrat
+  Le numéro CTR-YYYY-XXXXX est généré automatiquement
+  Le montant_total est calculé depuis la prime_base du type
+url: "{{base_url}}/api/v1/contrats/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "client": {{client_id}},
+        "type_assurance": 1,
+        "date_debut": "2026-01-01",
+        "date_fin": "2027-01-01"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Contrat créé', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      if (json.id) {
+          pm.collectionVariables.set('contrat_id', json.id);
+          console.log('✅ contrat_id sauvegardé :', json.id);
+          console.log('📄 Numéro contrat :', json.numero);
+      }
+    language: text/javascript
+order: 2000

@@ -1,0 +1,15 @@
+$kind: http-request
+description: |-
+  Déclenche manuellement le recalcul du score de risque de tous les clients
+  Permission : Admin uniquement
+  Utile pour tester sans attendre le 1er du mois
+url: "{{base_url}}/api/v1/analytics/trigger-cron/"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('CRON déclenché', () => pm.response.to.have.status(200));
+      const json = pm.response.json();
+      console.log('⚡', json.message, '|', json.timestamp);
+    language: text/javascript
+order: 7000

@@ -1,0 +1,31 @@
+$kind: http-request
+description: |-
+  Crée un dossier client (User + Client en même temps)
+  Permission : Admin, Agent
+url: "{{base_url}}/api/v1/clients/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "first_name": "Amadou",
+        "last_name": "Diallo",
+        "email": "amadou.diallo@gmail.com",
+        "telephone": "77 123 45 67",
+        "adresse": "Dakar, Plateau",
+        "date_naissance": "1990-05-15",
+        "numero_piece": "CNI-2024-001"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Client créé', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      if (json.id) {
+          pm.collectionVariables.set('client_id', json.id);
+          console.log('✅ client_id sauvegardé :', json.id);
+      }
+    language: text/javascript
+order: 2000

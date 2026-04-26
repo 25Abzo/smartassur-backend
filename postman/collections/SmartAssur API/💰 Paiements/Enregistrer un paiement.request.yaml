@@ -1,0 +1,26 @@
+$kind: http-request
+description: Le score de risque du client est recalculé automatiquement après ce paiement
+url: "{{base_url}}/api/v1/paiements/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "contrat": {{contrat_id}},
+        "montant_verse": "80000.00",
+        "methode": "wave",
+        "notes": "Paiement annuel"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Paiement créé', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      if (json.id) {
+          pm.collectionVariables.set('paiement_id', json.id);
+          console.log('✅ paiement_id sauvegardé :', json.id);
+      }
+    language: text/javascript
+order: 2000

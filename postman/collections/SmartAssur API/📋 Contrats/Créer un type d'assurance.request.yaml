@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Permission : Admin uniquement"
+url: "{{base_url}}/api/v1/contrats/types/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "label": "Assurance Auto",
+        "prime_base": "80000.00",
+        "taux_commission": "10.00",
+        "periodicite": "annuel",
+        "description": "Assurance automobile tous risques"
+    }
+order: 6000

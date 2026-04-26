@@ -1,0 +1,28 @@
+$kind: http-request
+description: ⚡ Lancer en premier — le token JWT est sauvegardé automatiquement
+  dans {{token}}
+url: "{{base_url}}/api/auth/login/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "email": "admin@smartassur.sn",
+        "password": "Admin@2025"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const response = pm.response.json();
+      if (response.access) {
+          pm.collectionVariables.set('token', response.access);
+          pm.collectionVariables.set('refresh_token', response.refresh);
+          console.log('✅ Token sauvegardé automatiquement');
+      }
+      pm.test('Login réussi', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 1000

@@ -1,0 +1,12 @@
+$kind: http-request
+description: Retourne le score de risque et le niveau (Sain/À surveiller/À risque/Critique)
+url: "{{base_url}}/api/v1/paiements/score/{{client_id}}/"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const json = pm.response.json();
+      console.log('📊 Score :', json.score, '| Niveau :', json.niveau);
+    language: text/javascript
+order: 3000

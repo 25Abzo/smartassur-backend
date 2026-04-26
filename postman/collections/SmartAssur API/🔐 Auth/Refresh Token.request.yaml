@@ -1,0 +1,25 @@
+$kind: http-request
+description: Utiliser quand le token access est expiré
+url: "{{base_url}}/api/auth/refresh/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "refresh": "{{refresh_token}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const response = pm.response.json();
+      if (response.access) {
+          pm.collectionVariables.set('token', response.access);
+          console.log('✅ Token rafraîchi');
+      }
+      pm.test('Refresh réussi', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 2000

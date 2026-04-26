@@ -1,0 +1,11 @@
+$kind: http-request
+description: |-
+  Données pour le graphique Line Chart CA mensuel
+  Format : { labels: [...], data: [...] }
+url: "{{base_url}}/api/v1/analytics/evolution-ca/?mois=12"
+method: GET
+queryParams:
+  - key: mois
+    value: "12"
+    description: "Nombre de mois (défaut: 12)"
+order: 2000

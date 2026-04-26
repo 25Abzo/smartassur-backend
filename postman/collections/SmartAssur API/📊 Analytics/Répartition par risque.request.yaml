@@ -1,0 +1,7 @@
+$kind: http-request
+description: |-
+  Données pour le Doughnut Chart
+  Format : { labels, data, percentages }
+url: "{{base_url}}/api/v1/analytics/repartition-risque/"
+method: GET
+order: 3000

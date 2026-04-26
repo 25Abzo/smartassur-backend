@@ -1,0 +1,23 @@
+$kind: collection
+name: SmartAssur API
+description: |-
+  Collection complète SmartAssur – Force N
+  Base URL : http://localhost:8000
+
+  ⚡ DÉMARRAGE RAPIDE :
+  1. Importer cette collection
+  2. Créer un Environment 'SmartAssur Local'
+  3. Ajouter variable : base_url = http://localhost:8000
+  4. Lancer 'Login' → le token se sauvegarde automatiquement
+  5. Toutes les requêtes suivantes utilisent le token auto
+variables:
+  base_url: http://localhost:8000
+  token: ""
+  refresh_token: ""
+  client_id: ""
+auth:
+  - id: 842b8f0a-e453-429c-b350-f16018fffec4
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

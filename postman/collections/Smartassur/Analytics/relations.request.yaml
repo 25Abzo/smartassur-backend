@@ -1,0 +1,5 @@
+$kind: http-request
+name: relations
+url: ""
+method: GET
+order: 3181739542567305

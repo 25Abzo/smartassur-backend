@@ -1,0 +1,9 @@
+$kind: http-request
+name: recalcul_score
+url: http://localhost:8000/api/v1/analytics/trigger-cron/
+method: POST
+auth:
+  type: bearer
+  credentials:
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczNjg1NjkxLCJpYXQiOjE3NzM2ODIwOTEsImp0aSI6IjdlYjRiMGU5ODNkYTQ4OGJiMzM0NWQ2ZGE3ZWNiZGY1IiwidXNlcl9pZCI6IjEifQ.AXaK2zcaeCW1_tNobaWcL1sPPdR85--Tj7WvzB6ZnwQ
+order: 4488751741892898

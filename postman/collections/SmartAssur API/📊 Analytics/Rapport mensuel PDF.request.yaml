@@ -1,0 +1,14 @@
+$kind: http-request
+description: >-
+  ⚠️ Cliquer 'Send and Download' pour télécharger le PDF
+
+  Permission : Admin, Direction
+
+  Contenu : résumé exécutif, répartition risque, top clients critiques,
+  paiements du mois
+url: "{{base_url}}/api/v1/analytics/rapport-mensuel/?annee=2026&mois=3"
+method: GET
+queryParams:
+  annee: "2026"
+  mois: "3"
+order: 6000

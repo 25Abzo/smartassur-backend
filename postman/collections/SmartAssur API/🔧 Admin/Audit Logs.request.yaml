@@ -1,0 +1,7 @@
+$kind: http-request
+description: |-
+  Historique de toutes les actions
+  Permission : Admin uniquement
+url: "{{base_url}}/api/v1/users/audit-logs/"
+method: GET
+order: 3000

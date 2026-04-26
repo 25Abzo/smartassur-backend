@@ -1,0 +1,13 @@
+$kind: http-request
+description: "KPIs globaux : total clients, CA mensuel/annuel, taux impayés,
+  clients critiques..."
+url: "{{base_url}}/api/v1/analytics/kpis/"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      const json = pm.response.json();
+      console.log('📈 KPIs :', JSON.stringify(json, null, 2));
+    language: text/javascript
+order: 1000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/clients/{{client_id}}/"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+        "telephone": "77 999 88 77",
+        "adresse": "Dakar, Almadies"
+    }
+order: 4000

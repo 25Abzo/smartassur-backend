@@ -1,0 +1,7 @@
+$kind: http-request
+description: |-
+  Top 10 clients avec score >= 75
+  Triés par score décroissant
+url: "{{base_url}}/api/v1/analytics/alertes/"
+method: GET
+order: 4000

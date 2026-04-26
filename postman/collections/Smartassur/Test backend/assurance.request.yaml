@@ -1,0 +1,5 @@
+$kind: http-request
+name: assurance
+url: ""
+method: GET
+order: 3898762683231312

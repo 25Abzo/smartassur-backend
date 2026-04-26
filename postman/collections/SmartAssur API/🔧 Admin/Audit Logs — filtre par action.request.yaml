@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/users/audit-logs/?action=create"
+method: GET
+queryParams:
+  - key: action
+    value: create
+    description: create / update / delete / login / export
+  - key: entity_type
+    value: ""
+    disabled: true
+    description: Client / Contrat / Paiement / CRON_Score
+  - key: user_id
+    value: ""
+    disabled: true
+    description: ID de l'utilisateur
+order: 4000
