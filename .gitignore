@@ -28,3 +28,6 @@ db.sqlite3
 # OS
 .DS_Store
 Thumbs.db
+
+# Postman CLI (config locale)
+.postman/
