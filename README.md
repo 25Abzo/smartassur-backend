@@ -14,10 +14,12 @@ Fonctionnalités principales :
 - Suivi des paiements (Wave, Orange Money, espèces)
 - Algorithme de scoring de risque automatique
 - Dashboard analytics avec graphiques
-- Export CSV et rapports PDF
+- Export CSV (côté frontend via `ExportService`) et rapports PDF (côté backend)
 - Gestion des demandes clients
 - Audit logs complet
-- 3 rôles : Admin, Agent, Direction
+- 4 rôles : Admin, Agent, Direction, Client
+
+> Le rôle **Client** est préparé pour la V2 (portail client en self-service).
 
 ## 🛠️ Stack Technique
 - **Backend** : Django 5 + Django REST Framework
